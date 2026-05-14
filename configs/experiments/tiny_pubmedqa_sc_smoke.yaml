@@ -1,0 +1,26 @@
+experiment:
+  name: tiny_pubmedqa_sc_smoke
+  description: Smoke test for self-consistency on PubMedQA.
+
+model:
+  name: sshleifer/tiny-gpt2
+  device: cpu
+  dtype: float32
+  local_files_only: false
+
+data:
+  root: data/raw
+  dataset: pubmedqa
+  split: validation
+  limit: 2
+
+run:
+  output_dir: outputs/baseline
+  abstain_threshold: 0.60
+
+self_consistency:
+  enabled: true
+  num_samples: 3
+  temperature: 0.8
+  top_p: 1.0
+  max_new_tokens: 4

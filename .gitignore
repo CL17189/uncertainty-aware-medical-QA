@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/raw/
+data/processed/
+outputs/
+reports/figures/
+reports/tmp/
+hf_cache/
+gitignore
+*zh.md
+

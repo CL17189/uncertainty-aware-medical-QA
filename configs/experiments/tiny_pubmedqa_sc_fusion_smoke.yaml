@@ -1,0 +1,36 @@
+experiment:
+  name: tiny_pubmedqa_sc_fusion_smoke
+  description: Smoke test for Bayesian confidence fusion.
+
+model:
+  name: sshleifer/tiny-gpt2
+  device: cpu
+  dtype: float32
+  local_files_only: true
+
+data:
+  root: data/raw
+  dataset: pubmedqa
+  split: validation
+  limit: 2
+
+run:
+  output_dir: outputs/baseline
+  abstain_threshold: 0.60
+
+self_consistency:
+  enabled: true
+  num_samples: 3
+  temperature: 0.8
+  top_p: 1.0
+  max_new_tokens: 4
+
+confidence_fusion:
+  enabled: true
+  prior_alpha: 1.0
+  prior_beta: 1.0
+  logprob_weight: 2.0
+  self_consistency_weight: 3.0
+  credible_mass: 0.90
+  decision_mode: posterior_mean
+

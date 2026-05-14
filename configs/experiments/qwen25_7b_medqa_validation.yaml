@@ -1,0 +1,24 @@
+experiment:
+  name: qwen25_7b_medqa_validation
+  description: Formal baseline run for Qwen2.5-7B-Instruct on MedQA validation.
+
+model:
+  name: Qwen/Qwen2.5-7B-Instruct
+  device: mps
+  dtype: float16
+  local_files_only: false
+
+data:
+  root: data/raw
+  dataset: medqa
+  split: validation
+  limit: 100
+
+run:
+  output_dir: outputs/baseline
+  abstain_threshold: 0.60
+
+notes:
+  hardware_target: Prefer remote GPU for full validation and later self-consistency runs.
+  recommendation: Keep MedQA limit modest during prompt and scoring iteration.
+

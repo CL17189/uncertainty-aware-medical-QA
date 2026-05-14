@@ -1,0 +1,39 @@
+experiment:
+  name: qwen25_7b_pubmedqa_sc_fusion_validation
+  description: Qwen2.5-7B-Instruct with logprob plus self-consistency Bayesian confidence fusion on PubMedQA.
+
+model:
+  name: Qwen/Qwen2.5-7B-Instruct
+  device: mps
+  dtype: float16
+  local_files_only: false
+
+data:
+  root: data/raw
+  dataset: pubmedqa
+  split: validation
+  limit: 20
+
+run:
+  output_dir: outputs/baseline
+  abstain_threshold: 0.60
+
+self_consistency:
+  enabled: true
+  num_samples: 5
+  temperature: 0.7
+  top_p: 1.0
+  max_new_tokens: 4
+
+confidence_fusion:
+  enabled: true
+  prior_alpha: 1.0
+  prior_beta: 1.0
+  logprob_weight: 2.0
+  self_consistency_weight: 3.0
+  credible_mass: 0.90
+  decision_mode: posterior_mean
+
+notes:
+  recommendation: Use this as the first formal Bayesian-style confidence scoring baseline.
+

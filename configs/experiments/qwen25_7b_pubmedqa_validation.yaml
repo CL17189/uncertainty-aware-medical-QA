@@ -1,0 +1,24 @@
+experiment:
+  name: qwen25_7b_pubmedqa_validation
+  description: Formal baseline run for Qwen2.5-7B-Instruct on PubMedQA validation.
+
+model:
+  name: Qwen/Qwen2.5-7B-Instruct
+  device: mps
+  dtype: float16
+  local_files_only: false
+
+data:
+  root: data/raw
+  dataset: pubmedqa
+  split: validation
+  limit: 50
+
+run:
+  output_dir: outputs/baseline
+  abstain_threshold: 0.60
+
+notes:
+  hardware_target: Apple Silicon smoke run or remote GPU full run.
+  recommendation: Increase limit to full validation once the model is cached and stable.
+

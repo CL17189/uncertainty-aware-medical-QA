@@ -5,7 +5,6 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-
 OPTION_LABEL_PATTERN = re.compile(r"\b([A-Z])\b")
 START_LABEL_PATTERN = re.compile(r"^\s*[\(\[]?([A-Z])[\)\].,:]?(?:\s|$)")
 ANSWER_LABEL_PATTERN = re.compile(r"ANSWER\s*[:\-]?\s*([A-Z])\b")

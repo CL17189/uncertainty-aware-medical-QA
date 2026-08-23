@@ -19,7 +19,16 @@ class NormalizedExample:
 
 
 def dataset_file(data_root: str | Path, dataset_name: str, split: str) -> Path:
-    return Path(data_root) / dataset_name / f"{split}.jsonl"
+    root = Path(data_root)
+    candidates = (
+        root / dataset_name / f"{split}.parquet",
+        root / dataset_name / f"{split}.jsonl",
+        root / f"{split}.parquet",
+    )
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[1]
 
 
 def read_jsonl(path: str | Path, limit: int | None = None) -> list[dict[str, Any]]:
@@ -32,6 +41,19 @@ def read_jsonl(path: str | Path, limit: int | None = None) -> list[dict[str, Any
     return records
 
 
+def read_parquet(path: str | Path, limit: int | None = None) -> list[dict[str, Any]]:
+    import pyarrow.parquet as pq
+
+    records = pq.read_table(Path(path)).to_pylist()
+    if limit is not None:
+        records = records[:limit]
+    for record in records:
+        metadata_json = record.pop("metadata_json", None)
+        if metadata_json is not None:
+            record["metadata"] = json.loads(metadata_json)
+    return records
+
+
 def load_local_dataset(
     data_root: str | Path,
     dataset_name: str,
@@ -40,7 +62,18 @@ def load_local_dataset(
 ) -> list[NormalizedExample]:
     path = dataset_file(data_root, dataset_name, split)
     examples = []
-    for row in read_jsonl(path, limit=limit):
+    rows = read_parquet(path) if path.suffix == ".parquet" else read_jsonl(path)
+    if rows and "dataset" not in rows[0]:
+        from medical_uq.data_platform.sources import normalize_source_record
+
+        rows = [
+            normalize_source_record(dataset_name, split, row, source_index=index).to_json_record()
+            for index, row in enumerate(rows)
+        ]
+    rows = [row for row in rows if row.get("dataset") == dataset_name]
+    if limit is not None:
+        rows = rows[:limit]
+    for row in rows:
         examples.append(
             NormalizedExample(
                 dataset=row["dataset"],

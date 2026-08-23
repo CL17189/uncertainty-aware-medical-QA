@@ -1,0 +1,38 @@
+name: Publish SageMaker images
+
+on:
+  workflow_dispatch:
+    inputs:
+      aws_region:
+        description: AWS region
+        required: true
+        default: ap-southeast-2
+      processing_repository:
+        description: Processing ECR repository URL
+        required: true
+      training_repository:
+        description: Training ECR repository URL
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and publish processing image
+        run: |
+          docker build -f containers/processing.Dockerfile -t "${{ inputs.processing_repository }}:build-${{ github.run_number }}" .
+          docker push "${{ inputs.processing_repository }}:build-${{ github.run_number }}"
+      - name: Build and publish training image
+        run: |
+          docker build -f containers/training.Dockerfile -t "${{ inputs.training_repository }}:build-${{ github.run_number }}" .
+          docker push "${{ inputs.training_repository }}:build-${{ github.run_number }}"

@@ -1,2 +1,1 @@
-"""Medical uncertainty quantification project package."""
-
+"""Medical QA data platform and uncertainty-aware model evaluation package."""
